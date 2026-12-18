@@ -9,6 +9,7 @@ Local package history. Git was first committed after 0.1.6; 0.1.7 is the first t
 - Read-back after paste only chooses the message: confirmed, or "Paste sent, but could not confirm it landed" with the result kept on the clipboard.
 - Wake Chromium's accessibility tree with `AXManualAccessibility` when the focused element cannot be found, and keep resolving the field in the background while recording. A cold Electron app needs about 2 seconds before its focused element appears; 0.1.6 never woke it and refused every dictation until something else enabled accessibility.
 - Remove the AX observers, 80 ms focus timer, keyboard and mouse event tap, ListenEvent requirement, text/selection/coordinate guards, 4096-character result limit and error codes 5–45. Voice commands now read the selected text once at the start and refuse to paste only if the selection is readable and different.
+- User report (2026-12-19): about five consecutive real dictations in the Orca input box with real recording all inserted normally on the installed 0.1.7; exact count unknown, not an instrumented test, and not evidence of long-term stability or other editors.
 - Replace the synthetic fixtures with `paste-guard-fixture.m` (143 checks) and a real Electron harness that drives the production native code with real Cmd+V.
 
 ## 0.1.6 — 2026-12-18

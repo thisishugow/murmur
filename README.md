@@ -4,7 +4,7 @@ A macOS menu-bar dictation app by **Colosscious**, built with Rust, Tauri 2, Sve
 
 ## Status
 
-The latest local package is **0.1.7**. It replaces the 0.1.6 text, selection and coordinate checks before paste with a smaller safety gate; see [CHANGELOG](CHANGELOG.md) and [release evidence](docs/release-0.1.7.md). Verified with a real Electron window; real Orca reliability is **not yet confirmed**.
+The latest local package is **0.1.7**. It replaces the 0.1.6 text, selection and coordinate checks before paste with a smaller safety gate; see [CHANGELOG](CHANGELOG.md) and [release evidence](docs/release-0.1.7.md). Verified with a real Electron window, and a user reported about five consecutive real dictations in the Orca input box all inserting normally (exact count unknown, a user report rather than an instrumented test). Long-term stability and other editors are not confirmed.
 
 ## Install and use
 
@@ -67,7 +67,7 @@ Outputs: `src-tauri/target/release/bundle/macos/Murmur.app` and DMGs under `src-
 
 Chromium and Electron build their accessibility tree on demand; Murmur wakes it with `AXManualAccessibility`, and a cold app can need about 2 seconds before its focused field is found. If the focus cannot be resolved, or the field is replaced during recording, nothing is pasted and the result stays on the clipboard. Switching away and back to the same field still pastes, and edits made during recording do not block the paste. Cross-process checks and event delivery are not atomic.
 
-The 0.1.7 package passed 36 Rust tests, 143 synthetic guard checks and build checks, plus 114 rounds in a real Electron window. These do not prove real API or Orca reliability. Login-on-boot, all devices, optional model quality and other editors remain incompletely verified. Developer ID signing, notarization and cross-Mac distribution are unfinished.
+The 0.1.7 package passed 36 Rust tests, 143 synthetic guard checks and build checks, plus 114 rounds in a real Electron window. The Orca result is the user's report of about five real dictations (2026-12-19); it does not establish long-term stability. Smart editing, voice commands on selected text, IME composition and other editors remain untested. Login-on-boot, all devices, optional model quality and other editors remain incompletely verified. Developer ID signing, notarization and cross-Mac distribution are unfinished.
 
 See [release evidence](docs/release-0.1.7.md) and [security review](docs/security-review.md).
 
