@@ -1,5 +1,7 @@
 # Murmur
 
+[English](README.md) | [繁體中文](README.zh-TW.md)
+
 A macOS menu-bar dictation app by **Colosscious**, built with Rust, Tauri 2, Svelte and TypeScript. Dictate into the original text field without automatically sending the message.
 
 ## Status
