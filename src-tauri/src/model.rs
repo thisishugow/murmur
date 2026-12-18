@@ -13,6 +13,7 @@ pub struct Settings {
     pub dictionary: Vec<String>,
     pub history_enabled: bool,
     pub autostart: bool,
+    pub mute_while_recording: bool,
     pub language: Language,
 }
 impl Default for Settings {
@@ -26,6 +27,7 @@ impl Default for Settings {
             dictionary: vec![],
             history_enabled: false,
             autostart: false,
+            mute_while_recording: true,
             language: Language::default(),
         }
     }
@@ -141,6 +143,14 @@ mod tests {
         assert!(!s.autostart);
         assert_eq!(s.model, "whisper-1");
         assert!(s.validate().is_ok());
+    }
+    #[test]
+    fn mute_defaults_on_and_old_settings_files_without_the_field_keep_it_on() {
+        assert!(Settings::default().mute_while_recording);
+        let old: Settings = serde_json::from_str(r#"{"mode":"raw","autostart":false}"#).unwrap();
+        assert!(old.mute_while_recording);
+        let off: Settings = serde_json::from_str(r#"{"mute_while_recording":false}"#).unwrap();
+        assert!(!off.mute_while_recording);
     }
     #[test]
     fn rejects_invalid_settings_and_oversized_dictionary() {

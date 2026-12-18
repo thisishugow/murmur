@@ -2,6 +2,7 @@ mod api;
 mod audio;
 mod i18n;
 mod model;
+mod mute;
 mod native;
 mod shortcut_capture;
 mod sse;
@@ -16,7 +17,7 @@ use std::{
     fs::{self, File, OpenOptions, TryLockError},
     os::unix::fs::OpenOptionsExt,
     path::PathBuf,
-    sync::Mutex,
+    sync::{Arc, Mutex},
     time::Duration,
 };
 use tauri::{menu::MenuItem, Emitter, Manager};
@@ -340,6 +341,10 @@ fn fail(app: &App, epoch: u64, message: Msg) {
     publish_error(app, epoch);
 }
 
+fn mute_for(settings: &Settings, mute: &Arc<mute::Mute>) -> Option<Arc<mute::Mute>> {
+    settings.mute_while_recording.then(|| mute.clone())
+}
+
 fn start(app: &App) {
     let (epoch, settings, has_key) = {
         let state = app.state::<Mutex<Runtime>>();
@@ -366,7 +371,8 @@ fn start(app: &App) {
             return Err(Msg::NeedSelection);
         }
         enable_escape(app)?;
-        let (recording, capture) = Recording::start(&settings.microphone)?;
+        let mute = mute_for(&settings, app.state::<Arc<mute::Mute>>().inner());
+        let (recording, capture) = Recording::start(&settings.microphone, mute)?;
         Ok((
             recording,
             capture,
@@ -1011,6 +1017,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         status.message = issues;
     }
 
+    let mute = mute::Mute::system(path.parent().ok_or(Msg::StoragePath)?);
+    mute.recover();
+    app.manage(mute);
     let language = stored.settings.language;
     let locale = resolve_locale(language);
     app.manage(Mutex::new(Runtime {
@@ -1142,6 +1151,7 @@ pub fn run() {
         .run(|app, event| match event {
             tauri::RunEvent::Reopen { .. } => show_main_if_idle(app),
             tauri::RunEvent::ExitRequested { .. } => {
+                app.state::<Arc<mute::Mute>>().shutdown();
                 shortcut_capture::shutdown(app);
                 native::watch_locale(None);
                 LOCALE_APP.with_borrow_mut(|handle| *handle = None);
@@ -1196,6 +1206,16 @@ mod tests {
             },
             seconds: 1.0,
         }
+    }
+
+    #[test]
+    fn switch_off_means_no_mute_is_handed_to_the_recorder() {
+        let dir = tempfile::tempdir().unwrap();
+        let mute = mute::Mute::system(dir.path());
+        let mut settings = Settings::default();
+        assert!(mute_for(&settings, &mute).is_some());
+        settings.mute_while_recording = false;
+        assert!(mute_for(&settings, &mute).is_none());
     }
 
     #[test]

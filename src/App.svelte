@@ -22,7 +22,7 @@
   const browserLocale = previewLocale(navigator.languages);
   const previewSettings: Settings = {
     language: 'system', mode: 'raw', shortcut: 'Ctrl+Alt+Space', activation: 'hold', microphone: '',
-    model: 'whisper-1', dictionary: [], history_enabled: false, autostart: false,
+    model: 'whisper-1', dictionary: [], history_enabled: false, autostart: false, mute_while_recording: true,
   };
 
   let view = $state<View>('listening');

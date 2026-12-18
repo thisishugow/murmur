@@ -6,7 +6,7 @@ A macOS menu-bar dictation app by **Colosscious**, built with Rust, Tauri 2, Sve
 
 ## Status
 
-The latest local package is **0.1.7**. It replaces the 0.1.6 text, selection and coordinate checks before paste with a smaller safety gate; see [CHANGELOG](CHANGELOG.md) and [release evidence](docs/release-0.1.7.md). Verified with a real Electron window, and a user reported about five consecutive real dictations in the Orca input box all inserting normally (exact count unknown, a user report rather than an instrumented test). Long-term stability and other editors are not confirmed.
+The latest local package is **0.1.8**. It adds muting of computer audio while recording (see below) on top of 0.1.7, which replaced the 0.1.6 text, selection and coordinate checks before paste with a smaller safety gate; see [CHANGELOG](CHANGELOG.md), [0.1.8 evidence](docs/release-0.1.8.md) and [0.1.7 evidence](docs/release-0.1.7.md). Verified with a real Electron window, and a user reported about five consecutive real dictations in the Orca input box all inserting normally (exact count unknown, a user report rather than an instrumented test). Long-term stability and other editors are not confirmed.
 
 ## Install and use
 
@@ -17,6 +17,10 @@ Local packages are ad-hoc signed and not notarized. Updates can invalidate Acces
 Put the cursor in an editable field, hold **Control + Option + Space**, speak, and release to transcribe. Settings also supports press-to-toggle, microphone selection and direct shortcut recording. For a new shortcut, press a modifier plus a main key and release all keys; Esc or focus loss cancels recording. Press **Esc** to cancel dictation. Audio is limited to 120 seconds.
 
 Final text replaces the clipboard and remains available for manual paste. Murmur sends **one native paste** only if Accessibility and keyboard permission are available, the same app and focused field are still active, the field is not a password field and the clipboard still holds the result. Field text, selection and coordinates are not required, because Chromium and Electron report them unreliably. It never presses Return and never resends. If the field cannot confirm the paste, Murmur says so and keeps the result on the clipboard; check the field before pasting manually to avoid duplication.
+
+## Muting while recording
+
+By default Murmur mutes the current default output device while you record and restores it as soon as recording ends (release, stop, Esc, error, too short or silent, the 120-second limit, or quitting), without waiting for transcription. It only uses the public CoreAudio mute property, never changes volume, leaves already-muted output alone, and does not touch it again if you unmute during recording. Outputs without a settable mute (for example DisplayPort monitor speakers) are skipped and recording continues. If the default output changes mid-recording, only the muted device is restored. After a crash, the next launch restores the device recorded in `muted-output` in the app data directory. Turn it off with **Mute computer audio while recording** in Settings; a change applies from the next recording.
 
 ## Features
 
@@ -69,7 +73,7 @@ Outputs: `src-tauri/target/release/bundle/macos/Murmur.app` and DMGs under `src-
 
 Chromium and Electron build their accessibility tree on demand; Murmur wakes it with `AXManualAccessibility`, and a cold app can need about 2 seconds before its focused field is found. If the focus cannot be resolved, or the field is replaced during recording, nothing is pasted and the result stays on the clipboard. Switching away and back to the same field still pastes, and edits made during recording do not block the paste. Cross-process checks and event delivery are not atomic.
 
-The 0.1.7 package passed 36 Rust tests, 143 synthetic guard checks and build checks, plus 114 rounds in a real Electron window. The Orca result is the user's report of about five real dictations (2026-12-19); it does not establish long-term stability. Smart editing, voice commands on selected text, IME composition and other editors remain untested. Login-on-boot, all devices, optional model quality and other editors remain incompletely verified. Developer ID signing, notarization and cross-Mac distribution are unfinished.
+The 0.1.8 mute feature is covered by automated tests and was verified on the built-in speakers, including recovery after a forced kill; AirPods, other Bluetooth and external outputs were not verified (see [0.1.8 evidence](docs/release-0.1.8.md)). The 0.1.7 package passed 36 Rust tests, 143 synthetic guard checks and build checks, plus 114 rounds in a real Electron window. The Orca result is the user's report of about five real dictations (2026-12-19); it does not establish long-term stability. Smart editing, voice commands on selected text, IME composition and other editors remain untested. Login-on-boot, all devices, optional model quality and other editors remain incompletely verified. Developer ID signing, notarization and cross-Mac distribution are unfinished.
 
 See [release evidence](docs/release-0.1.7.md) and [security review](docs/security-review.md).
 

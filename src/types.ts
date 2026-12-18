@@ -22,6 +22,7 @@ export interface Settings {
   dictionary: string[];
   history_enabled: boolean;
   autostart: boolean;
+  mute_while_recording: boolean;
 }
 
 export interface Status {

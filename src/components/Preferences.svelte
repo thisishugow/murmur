@@ -208,6 +208,10 @@
         <span><strong>{ui.settings.history}</strong><small>{ui.settings.historyHelp}</small></span>
         <input type="checkbox" id="history-enabled" checked={settings.history_enabled} disabled={disabled} onchange={(event) => update({ history_enabled: event.currentTarget.checked })} />
       </label>
+      <label class="preference-row checkbox-row" for="mute-while-recording">
+        <span><strong>{ui.settings.muteWhileRecording}</strong><small>{ui.settings.muteWhileRecordingHelp}</small></span>
+        <input type="checkbox" id="mute-while-recording" checked={settings.mute_while_recording} disabled={disabled} onchange={(event) => update({ mute_while_recording: event.currentTarget.checked })} />
+      </label>
       <label class="preference-row checkbox-row" for="autostart">
         <span><strong>{ui.settings.autostart}</strong><small>{ui.settings.autostartHelp}</small></span>
         <input type="checkbox" id="autostart" checked={settings.autostart} disabled={disabled} onchange={(event) => update({ autostart: event.currentTarget.checked })} />

@@ -1,4 +1,5 @@
 use crate::i18n::Message as Msg;
+use crate::mute::{Guard, Mute};
 use bytes::Bytes;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use std::{
@@ -42,7 +43,7 @@ pub fn devices() -> Result<Vec<String>, Msg> {
         .collect()
 }
 impl Recording {
-    pub fn start(device_name: &str) -> Result<(Self, Capture), Msg> {
+    pub fn start(device_name: &str, mute: Option<Arc<Mute>>) -> Result<(Self, Capture), Msg> {
         let name = device_name.to_owned();
         let (stop, stop_rx) = mpsc::channel();
         let (result_tx, result) = oneshot::channel();
@@ -51,7 +52,7 @@ impl Recording {
         std::thread::Builder::new()
             .name("murmur-audio".into())
             .spawn(move || {
-                let output = record(&name, stop_rx, ready_tx, deadline);
+                let output = record(&name, stop_rx, ready_tx, deadline, mute);
                 let _ = result_tx.send(output);
             })
             .map_err(|_| Msg::MicThread)?;
@@ -99,6 +100,7 @@ fn record(
     stop: mpsc::Receiver<bool>,
     ready: oneshot::Sender<()>,
     start_deadline: Instant,
+    mute: Option<Arc<Mute>>,
 ) -> Result<Audio, Msg> {
     let (stream, samples, fault, rate) = prepare(name)?;
     if Instant::now() >= start_deadline || ready.is_closed() {
@@ -112,11 +114,24 @@ fn record(
     stream.play().map_err(|_| Msg::MicStart)?;
     ready.send(()).map_err(|_| Msg::Cancelled)?;
     let deadline = Instant::now() + Duration::from_secs(MAX_SECONDS.into());
-    let outcome = wait_for_stop(&stop, &fault, deadline);
+    // 錄音真正開始後才靜音；任何結束路徑都在取樣停止當下恢復，不等編碼與轉錄。
+    let guard = mute.and_then(|mute| mute.engage());
+    let outcome = wait_then_release(guard, &stop, &fault, deadline);
     drop(stream);
     outcome?;
     let data = samples.lock().unwrap();
     encode(&data, rate)
+}
+
+fn wait_then_release(
+    guard: Option<Guard>,
+    stop: &mpsc::Receiver<bool>,
+    fault: &AtomicBool,
+    deadline: Instant,
+) -> Result<(), Msg> {
+    let outcome = wait_for_stop(stop, fault, deadline);
+    drop(guard);
+    outcome
 }
 
 fn wait_for_stop(
@@ -265,6 +280,46 @@ mod tests {
         assert_eq!(wait_for_stop(&receive, &fault, future), Err(Msg::Cancelled));
         send.send(true).unwrap();
         assert_eq!(wait_for_stop(&receive, &fault, future), Ok(()));
+    }
+
+    #[test]
+    fn every_end_path_restores_output_exactly_once() {
+        use crate::mute::tests::Fake;
+        use crate::mute::{Mute, State};
+        let future = || Instant::now() + Duration::from_secs(1);
+        // 路徑：放開／切換停止、Esc 取消、錄音錯誤、120 秒上限（以到期代表）、控制端消失。
+        type Trigger = fn(&mpsc::Sender<bool>, &AtomicBool);
+        let paths: [(&str, Trigger); 5] = [
+            ("stop", |s, _| s.send(true).unwrap()),
+            ("cancel", |s, _| s.send(false).unwrap()),
+            ("fault", |_, f| f.store(true, Ordering::Relaxed)),
+            ("deadline", |_, _| {}),
+            ("disconnected", |_, _| {}),
+        ];
+        for (name, trigger) in paths {
+            let fake = Fake::with(&[("speaker", State::Muted(false))], "speaker");
+            let dir = tempfile::tempdir().unwrap();
+            let mute = Mute::new(Box::new(fake.clone()), dir.path());
+            let (send, receive) = mpsc::channel();
+            let fault = AtomicBool::new(false);
+            trigger(&send, &fault);
+            let deadline = if name == "deadline" {
+                Instant::now()
+            } else {
+                future()
+            };
+            if name == "disconnected" {
+                drop(send);
+            }
+            let guard = mute.engage();
+            assert_eq!(fake.state_of("speaker"), State::Muted(true), "{name}");
+            let _ = wait_then_release(guard, &receive, &fault, deadline);
+            assert_eq!(
+                fake.writes(),
+                vec![("speaker".into(), true), ("speaker".into(), false)],
+                "{name}"
+            );
+        }
     }
 
     #[test]

@@ -2,6 +2,14 @@
 
 Local package history. Git was first committed after 0.1.6; 0.1.7 is the first tagged release (`v0.1.7`).
 
+## 0.1.8 — 2026-12-19
+
+- Mute the computer's sound while recording and restore it the moment recording ends (not after transcription). New setting **Mute computer audio while recording** (on by default, also for older settings files without the field).
+- Uses the public CoreAudio output mute property of the current default output device. Devices without a settable mute (for example DisplayPort monitor speakers) are skipped and recording proceeds normally; volume is never changed.
+- Already-muted output is left muted. If you unmute during recording, Murmur does not touch it again. If the default output device changes during recording, only the device Murmur muted is restored; the new device is not muted.
+- Crash recovery: the muted device UID is written to `muted-output` in the app data directory before muting and removed after restoring; the next launch restores that device if it is still muted. A missing device is never substituted, and the record is cleared after one attempt.
+- Turning the setting off during a recording takes effect from the next recording.
+
 ## 0.1.7 — 2026-12-19
 
 - Fix intermittent "Could not verify the field text or selection" refusals in Electron/Chromium apps such as Orca. Before pasting, Murmur no longer requires AX text, selection, role, placeholder or coordinate checks to succeed or agree; Chromium reports these unreliably, so ordinary fields were refused. Real Electron runs of the 0.1.6 source with AX forced on refused every multi-line field (text-marker coordinates), any field edited during recording, and any window blur and refocus.

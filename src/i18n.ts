@@ -46,7 +46,7 @@ const zhTW = {
     streaming: '錄音結束後，逐步顯示轉錄預覽。', whisper: '錄音結束並完成轉錄後，顯示全文。',
     dictionary: '自訂字典', dictionaryHelp: '加入人名、產品名或專業詞彙，每行一個。', dictionaryPlaceholder: '例如 Murmur',
     history: '保留聽寫歷史', historyHelp: '在本機儲存最近 100 筆聽寫文字。關閉時會清除紀錄。',
-    autostart: '登入時啟動', autostartHelp: '登入 macOS 後自動開啟 Murmur。', discard: '捨棄變更', save: '儲存設定',
+    muteWhileRecording: '錄音時將電腦靜音', muteWhileRecordingHelp: '錄音期間暫時將電腦播放的聲音靜音，錄音結束立刻恢復；不支援靜音的輸出裝置不受影響。', autostart: '登入時啟動', autostartHelp: '登入 macOS 後自動開啟 Murmur。', discard: '捨棄變更', save: '儲存設定',
   },
   activity: {
     intro: '查看聽寫用量與選擇保留的文字。', usage: '用量', billing: '此處統計 Murmur 的使用量，帳單請以 OpenAI 為準。',
@@ -117,7 +117,7 @@ const en: Copy = {
     streaming: 'Preview text as it is transcribed after recording ends.', whisper: 'Show the full text when transcription finishes.',
     dictionary: 'Custom dictionary', dictionaryHelp: 'Add names, brands, or technical terms, one per line.', dictionaryPlaceholder: 'Example: Murmur',
     history: 'Keep dictation history', historyHelp: 'Keep the last 100 entries on this Mac. Turning this off clears them.',
-    autostart: 'Launch at login', autostartHelp: 'Open Murmur automatically when you sign in to macOS.', discard: 'Discard changes', save: 'Save settings',
+    muteWhileRecording: 'Mute computer audio while recording', muteWhileRecordingHelp: 'Temporarily mutes sound playing on this computer while recording and restores it as soon as recording ends. Outputs without mute support are unaffected.', autostart: 'Launch at login', autostartHelp: 'Open Murmur automatically when you sign in to macOS.', discard: 'Discard changes', save: 'Save settings',
   },
   activity: {
     intro: 'View dictation usage and the text you chose to keep.', usage: 'Usage', billing: 'These totals reflect use in Murmur. See OpenAI for billing.',
