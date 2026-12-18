@@ -7,13 +7,7 @@ use tokio::sync::oneshot;
 use zeroize::{Zeroize, Zeroizing};
 
 unsafe extern "C" {
-    fn murmur_capture_target(
-        command: i32,
-        text: *mut *mut c_char,
-        length: *mut usize,
-        key: u16,
-        mods: u8,
-    ) -> i32;
+    fn murmur_capture_target(command: i32, text: *mut *mut c_char, length: *mut usize) -> i32;
     fn murmur_show_without_activation(window: *mut std::ffi::c_void);
     fn murmur_preferred_languages(length: *mut usize) -> *mut c_char;
     fn murmur_watch_locale(callback: Option<extern "C" fn()>);
@@ -52,11 +46,10 @@ fn take(ptr: *mut c_char, length: usize) -> String {
     }
 }
 
-pub fn capture(command: bool, key: u16, mods: u8) -> Result<Zeroizing<String>, Msg> {
+pub fn capture(command: bool) -> Result<Zeroizing<String>, Msg> {
     let mut text = ptr::null_mut();
     let mut length = 0;
-    let status =
-        unsafe { murmur_capture_target(i32::from(command), &mut text, &mut length, key, mods) };
+    let status = unsafe { murmur_capture_target(i32::from(command), &mut text, &mut length) };
     let selected = Zeroizing::new(take(text, length));
     match status {
         3 => Err(Msg::SecureField),
@@ -81,174 +74,13 @@ extern "C" fn insert_finished(context: *mut c_void, status: i32) {
         1 => Err(Msg::FillPermission),
         3 => Err(Msg::FillSecure),
         4 => Err(Msg::FillSelection),
-        5 => Err(Msg::FillRole),
-        6 => Err(Msg::FillWatch),
-        7 => Err(Msg::FillFocus),
-        8 => Err(Msg::FillRange),
-        9 => Err(Msg::FillValue),
-        10 => Err(Msg::FillReadOnly),
-        11 => Err(Msg::FillRejected),
-        12 => Err(Msg::FillInput),
-        13 => Err(Msg::FillInvalid),
-        14 => Err(Msg::FillUnconfirmed),
-        15 => Err(Msg::FillKeyboardText),
-        16 => Err(Msg::FillKeyboardPermission),
-        17 => Err(Msg::FillClipboard),
-        18 => Err(Msg::FillUnchanged),
-        19 => Err(Msg::FillUnreadable),
-        20 => Err(Msg::FillDifferent),
-        21 => Err(Msg::FillClipboardChanged),
-        22 => Err(Msg::FillComposition),
-        23 => Err(Msg::FillAXFocusUnsupported),
-        24 => Err(Msg::FillAXFocusWatch),
-        25 => Err(Msg::FillAXSelectionWatch),
-        26 => Err(Msg::FillListenPermission),
-        27 => Err(Msg::FillInputWatch),
-        28 => Err(Msg::FillAXObserver),
-        29 => Err(Msg::FillAXValueWatch),
-        30 => Err(Msg::FillTapCreate),
-        31 => Err(Msg::FillTapSource),
-        32 => Err(Msg::FillWatchUnconfirmed),
-        33 => Err(Msg::FillFocusUnconfirmed),
-        34 => Err(Msg::FillTargetWindow),
-        35 => Err(Msg::FillAXWindowWatch),
-        36 => Err(Msg::FillRoleUnavailable),
-        37 => Err(Msg::FillSubroleUnavailable),
-        38 => Err(Msg::FillEditableUnverified),
-        39 => Err(Msg::FillRoleChanged),
-        40 => Err(Msg::FillAXRangeUnverified),
-        41 => Err(Msg::FillAXValueUnavailable),
-        42 => Err(Msg::FillWebPositionUnverified),
-        43 => Err(Msg::FillSelectedTextMismatch),
-        44 => Err(Msg::FillPlaceholderConflict),
-        45 => Err(Msg::FillWebMarkersUnavailable),
+        5 => Err(Msg::FillFocus),
+        6 => Err(Msg::FillKeyboardPermission),
+        7 => Err(Msg::FillClipboardChanged),
+        8 => Err(Msg::FillUnconfirmed),
         _ => Err(Msg::FillTarget),
     };
     let _ = callback.send(result);
-}
-
-#[cfg(test)]
-mod monitor_tests {
-    use super::*;
-    use crate::{i18n::Locale, model::Status};
-    use std::{collections::BTreeSet, path::PathBuf};
-
-    #[test]
-    fn monitor_replay_localizes_hud_status() {
-        let cases = [
-            (6, Msg::FillWatch),
-            (23, Msg::FillAXFocusUnsupported),
-            (24, Msg::FillAXFocusWatch),
-            (25, Msg::FillAXSelectionWatch),
-            (26, Msg::FillListenPermission),
-            (27, Msg::FillInputWatch),
-            (28, Msg::FillAXObserver),
-            (29, Msg::FillAXValueWatch),
-            (30, Msg::FillTapCreate),
-            (31, Msg::FillTapSource),
-            (32, Msg::FillWatchUnconfirmed),
-            (33, Msg::FillFocusUnconfirmed),
-        ];
-        if let Some(path) = std::env::var_os("MURMUR_MONITOR_REPLAY") {
-            let replay = std::fs::read_to_string(PathBuf::from(path)).unwrap();
-            let reported: BTreeSet<i32> = replay
-                .lines()
-                .filter_map(|line| line.strip_prefix("monitor-code "))
-                .map(|code| code.parse().unwrap())
-                .collect();
-            let expected = cases.iter().map(|(code, _)| *code).chain([0]).collect();
-            assert_eq!(reported, expected);
-        }
-
-        let mut payloads = Vec::new();
-        for (code, expected) in cases {
-            let (sender, mut receiver) = oneshot::channel::<Result<(), Msg>>();
-            let context = Box::into_raw(Box::new(sender)).cast();
-            insert_finished(context, code);
-            let actual = receiver.try_recv().unwrap().unwrap_err();
-            assert_eq!(actual, expected);
-            let mut status: Status = Status {
-                phase: "ready".into(),
-                text: "MONITOR_SYNTHETIC_TRANSCRIPT".into(),
-                ..Status::default()
-            };
-            status.message.push(actual);
-            // 模擬 finish_text 已確認結果仍由本次貼上流程持有的分支。
-            status.message.push(Msg::ResultOnClipboard);
-            for locale in [Locale::En, Locale::ZhTw] {
-                let localized = status.localized(locale);
-                assert!(localized.message.starts_with(expected.text(locale)));
-                assert!(localized
-                    .message
-                    .ends_with(Msg::ResultOnClipboard.text(locale)));
-                payloads.push(
-                    serde_json::json!({ "code": code, "locale": locale, "status": localized }),
-                );
-            }
-        }
-        if let Some(path) = std::env::var_os("MURMUR_MONITOR_HUD_PAYLOADS") {
-            std::fs::write(PathBuf::from(path), serde_json::to_vec(&payloads).unwrap()).unwrap();
-        }
-    }
-
-    #[test]
-    fn selection_statuses_localize_hud() {
-        let cases = [
-            (0, Msg::Inserted),
-            (4, Msg::FillSelection),
-            (14, Msg::FillUnconfirmed),
-            (18, Msg::FillUnchanged),
-            (19, Msg::FillUnreadable),
-            (20, Msg::FillDifferent),
-            (40, Msg::FillAXRangeUnverified),
-            (41, Msg::FillAXValueUnavailable),
-            (42, Msg::FillWebPositionUnverified),
-            (43, Msg::FillSelectedTextMismatch),
-            (44, Msg::FillPlaceholderConflict),
-            (45, Msg::FillWebMarkersUnavailable),
-        ];
-        let mut payloads = Vec::new();
-        for (code, expected) in cases {
-            let (sender, mut receiver) = oneshot::channel::<Result<(), Msg>>();
-            insert_finished(Box::into_raw(Box::new(sender)).cast(), code);
-            let result = receiver.try_recv().unwrap();
-            assert_eq!(result, if code == 0 { Ok(()) } else { Err(expected) });
-            let mut status: Status = Status {
-                phase: "ready".into(),
-                text: "SELECTION_SYNTHETIC_TRANSCRIPT".into(),
-                message: expected.into(),
-                ..Default::default()
-            };
-            if code != 0 {
-                status.message.push(Msg::ResultOnClipboard);
-            }
-            for locale in [Locale::En, Locale::ZhTw] {
-                let localized = status.localized(locale);
-                let reason = expected.text(locale);
-                if code == 0 {
-                    assert_eq!(localized.message, reason);
-                } else if code == 4 || code >= 40 {
-                    assert!(reason.ends_with(if locale == Locale::En {
-                        "No paste was sent."
-                    } else {
-                        "未派送貼上。"
-                    }));
-                } else {
-                    assert!(reason.ends_with(if locale == Locale::En {
-                        "Check the field."
-                    } else {
-                        "請查看欄位。"
-                    }));
-                }
-                payloads.push(
-                    serde_json::json!({ "code": code, "locale": locale, "status": localized }),
-                );
-            }
-        }
-        if let Some(path) = std::env::var_os("MURMUR_SELECTION_HUD_PAYLOADS") {
-            std::fs::write(PathBuf::from(path), serde_json::to_vec(&payloads).unwrap()).unwrap();
-        }
-    }
 }
 
 pub fn show_without_activation(window: &tauri::WebviewWindow) {
@@ -355,5 +187,47 @@ pub fn delete_key() -> Result<(), Msg> {
         Ok(())
     } else {
         Err(Msg::KeyDelete)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{i18n::Locale, model::Status};
+
+    #[test]
+    fn insertion_codes_map_to_localized_status() {
+        let cases = [
+            (0, None),
+            (1, Some(Msg::FillPermission)),
+            (2, Some(Msg::FillTarget)),
+            (3, Some(Msg::FillSecure)),
+            (4, Some(Msg::FillSelection)),
+            (5, Some(Msg::FillFocus)),
+            (6, Some(Msg::FillKeyboardPermission)),
+            (7, Some(Msg::FillClipboardChanged)),
+            (8, Some(Msg::FillUnconfirmed)),
+        ];
+        for (code, expected) in cases {
+            let (sender, mut receiver) = oneshot::channel::<Result<(), Msg>>();
+            insert_finished(Box::into_raw(Box::new(sender)).cast(), code);
+            let result = receiver.try_recv().unwrap();
+            assert_eq!(result, expected.map_or(Ok(()), Err));
+            let Some(reason) = expected else { continue };
+            let mut status: Status = Status {
+                phase: "ready".into(),
+                text: "SYNTHETIC_TRANSCRIPT".into(),
+                message: reason.into(),
+                ..Default::default()
+            };
+            status.message.push(Msg::ResultOnClipboard);
+            for locale in [Locale::En, Locale::ZhTw] {
+                let localized = status.localized(locale);
+                assert!(localized.message.starts_with(reason.text(locale)));
+                assert!(localized
+                    .message
+                    .ends_with(Msg::ResultOnClipboard.text(locale)));
+            }
+        }
     }
 }

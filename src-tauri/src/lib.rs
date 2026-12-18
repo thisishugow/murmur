@@ -341,7 +341,7 @@ fn fail(app: &App, epoch: u64, message: Msg) {
 }
 
 fn start(app: &App) {
-    let (epoch, settings, has_key, activation) = {
+    let (epoch, settings, has_key) = {
         let state = app.state::<Mutex<Runtime>>();
         let mut data = state.lock().unwrap();
         if data.status.busy() {
@@ -349,12 +349,7 @@ fn start(app: &App) {
         }
         let epoch = data.begin();
         data.status = Status::idle();
-        (
-            epoch,
-            data.stored.settings.clone(),
-            data.has_key,
-            data.activation,
-        )
+        (epoch, data.stored.settings.clone(), data.has_key)
     };
 
     let setup = || {
@@ -366,8 +361,7 @@ fn start(app: &App) {
         }
         let command = settings.mode == "command";
         let app_name = native::app_name();
-        let (key, mods) = activation.map_or((u16::MAX, 0), shortcut_capture::platform_keys);
-        let selected = native::capture(command, key, mods)?;
+        let selected = native::capture(command)?;
         if command && selected.trim().is_empty() {
             return Err(Msg::NeedSelection);
         }

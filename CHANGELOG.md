@@ -1,14 +1,15 @@
 # Changelog
 
-Local package history, not historical Git release commits. Git was first committed after 0.1.6 with unreleased changes already present. No retroactive release tags are claimed.
+Local package history. Git was first committed after 0.1.6; 0.1.7 is the first tagged release (`v0.1.7`).
 
-## Unreleased
+## 0.1.7 — 2026-12-19
 
-- Split text/selection failures into non-content AX range, value, multiline marker, coordinate, selected-text and placeholder diagnostics.
-- Clarify bilingual HUD states: confirmed insertion, no paste dispatched and dispatched but unconfirmed. Preserve safety checks; never retry insertion blindly.
-- Add same-field native replay and hidden Electron comparisons. Each native comparison produced 6 confirmations, 8 pre-dispatch refusals and 1 unconfirmed dispatch in 15 rounds; these are synthetic results, not an Orca reliability fix.
-- Record one successful user-confirmed Orca insertion without submission, followed by intermittent validation failures.
-- Save development progress and English documentation. Work toward 0.1.7 stopped before project changes; no 0.1.7 package exists and work will not resume automatically.
+- Fix intermittent "Could not verify the field text or selection" refusals in Electron/Chromium apps such as Orca. Before pasting, Murmur no longer requires AX text, selection, role, placeholder or coordinate checks to succeed or agree; Chromium reports these unreliably, so ordinary fields were refused. Real Electron runs of the 0.1.6 source with AX forced on refused every multi-line field (text-marker coordinates), any field edited during recording, and any window blur and refocus.
+- Paste is now gated only by: Accessibility and keyboard-posting permission, the same frontmost app and focused field as when recording began, not a password field, and the staged result still owning the clipboard. Paste is sent exactly once, never resent, and never followed by Return.
+- Read-back after paste only chooses the message: confirmed, or "Paste sent, but could not confirm it landed" with the result kept on the clipboard.
+- Wake Chromium's accessibility tree with `AXManualAccessibility` when the focused element cannot be found, and keep resolving the field in the background while recording. A cold Electron app needs about 2 seconds before its focused element appears; 0.1.6 never woke it and refused every dictation until something else enabled accessibility.
+- Remove the AX observers, 80 ms focus timer, keyboard and mouse event tap, ListenEvent requirement, text/selection/coordinate guards, 4096-character result limit and error codes 5–45. Voice commands now read the selected text once at the start and refuse to paste only if the selection is readable and different.
+- Replace the synthetic fixtures with `paste-guard-fixture.m` (143 checks) and a real Electron harness that drives the production native code with real Cmd+V.
 
 ## 0.1.6 — 2026-12-18
 

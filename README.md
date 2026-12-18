@@ -4,19 +4,17 @@ A macOS menu-bar dictation app by **Colosscious**, built with Rust, Tauri 2, Sve
 
 ## Status
 
-The latest local package is **0.1.6**. A user confirmed one Orca dictation inserted exactly once without submission, followed by intermittent text/selection validation failures. Reliability is **not fully validated**.
-
-This snapshot includes **unreleased** selection diagnostics. Manifests still say 0.1.6; this is not an exact release-source reconstruction. Work toward 0.1.7 is paused, with no 0.1.7 package. See [CHANGELOG](CHANGELOG.md) and [acceptance scope](docs/first-delivery-acceptance.md).
+The latest local package is **0.1.7**. It replaces the 0.1.6 text, selection and coordinate checks before paste with a smaller safety gate; see [CHANGELOG](CHANGELOG.md) and [release evidence](docs/release-0.1.7.md). Verified with a real Electron window; real Orca reliability is **not yet confirmed**.
 
 ## Install and use
 
 Open the locally built `Murmur.app` or Apple Silicon DMG. Add your OpenAI API key in Settings; it is stored in macOS Keychain, not the settings file or frontend. Allow Microphone and Accessibility, then click **Check again**.
 
-Local packages are ad-hoc signed and not notarized. Updates can invalidate Accessibility grants: if the app reports Denied, remove its old system entry and add the installed app again. A same-named system toggle does not prove the running app has permission. Ordinary dictation does not require ListenEvent monitoring; voice-command mode retains its monitoring requirement.
+Local packages are ad-hoc signed and not notarized. Updates can invalidate Accessibility grants: if the app reports Denied, remove its old system entry and add the installed app again. A same-named system toggle does not prove the running app has permission. Neither dictation nor voice commands require ListenEvent monitoring.
 
 Put the cursor in an editable field, hold **Control + Option + Space**, speak, and release to transcribe. Settings also supports press-to-toggle, microphone selection and direct shortcut recording. For a new shortcut, press a modifier plus a main key and release all keys; Esc or focus loss cancels recording. Press **Esc** to cancel dictation. Audio is limited to 120 seconds.
 
-Final text replaces the clipboard and remains available for manual paste. Murmur attempts **one native paste** only after verifying the original app, window, field, content and selection. It never presses Return to submit. If insertion is unconfirmed, inspect the field before pasting manually to avoid duplication.
+Final text replaces the clipboard and remains available for manual paste. Murmur sends **one native paste** only if Accessibility and keyboard permission are available, the same app and focused field are still active, the field is not a password field and the clipboard still holds the result. Field text, selection and coordinates are not required, because Chromium and Electron report them unreliably. It never presses Return and never resends. If the field cannot confirm the paste, Murmur says so and keeps the result on the clipboard; check the field before pasting manually to avoid duplication.
 
 ## Features
 
@@ -31,9 +29,9 @@ Final text replaces the clipboard and remains available for manual paste. Murmur
 
 Recordings remain in memory. Failed audio may remain for explicit retry; cancellation, a new recording or exit clears it. Cancellation cannot retract data already received by the API. Only user-triggered dictation makes API requests; there is no background recording or telemetry.
 
-Clipboard contents are not read, backed up or restored. Cancellation or failure without final text leaves the clipboard unchanged. A newer copy operation prevents pending insertion without overwriting the new data. Retry success updates the clipboard but never automatically inserts into an old target.
+Clipboard contents are not read, backed up or restored. Cancellation or failure without final text leaves the clipboard unchanged. A newer copy operation prevents pending insertion without overwriting the new data. After a paste, Murmur reads the focused field's text locally only to decide the message; nothing is stored or sent. Retry success updates the clipboard but never automatically inserts into an old target.
 
-Editing sends the transcript, dictionary and app name; commands additionally send explicitly selected text. Field comparisons remain local. History is off by default, retains at most 100 entries when enabled, and is removed when disabled. Settings and history use a `0600` file in the app's Application Support directory. Usage counts API attempts, audio seconds and output characters, not billing amounts.
+Editing sends the transcript, dictionary and app name; commands additionally send explicitly selected text. History is off by default, retains at most 100 entries when enabled, and is removed when disabled. Settings and history use a `0600` file in the app's Application Support directory. Usage counts API attempts, audio seconds and output characters, not billing amounts.
 
 ## Development
 
@@ -48,18 +46,30 @@ npm run tauri dev
 npm run check
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-npm run tauri build
+PATH=/usr/bin:$PATH APPLE_SIGNING_IDENTITY=- npm run tauri build
 ```
+
+`APPLE_SIGNING_IDENTITY=-` ad-hoc signs the whole bundle; without it Tauri leaves only the linker's executable signature and `codesign --verify --deep --strict` fails.
+
+Native paste guard (synthetic AX, no foreground use):
+
+```sh
+xcrun clang -fobjc-arc -fblocks -Wall -Wextra -Werror -framework AppKit -framework ApplicationServices \
+  -framework Carbon -framework CoreGraphics -framework AVFoundation -framework Security \
+  src-tauri/native/tests/paste-guard-fixture.m src-tauri/native/pasteboard.m -o /tmp/murmur-paste-guard && /tmp/murmur-paste-guard
+```
+
+`paste-probe.m` and `electron-paste-harness.cjs` drive the production native code with real Cmd+V in a test Electron window. They take the foreground and write the clipboard, so run them only while you are idle.
 
 Outputs: `src-tauri/target/release/bundle/macos/Murmur.app` and DMGs under `src-tauri/target/release/bundle/dmg/`. Generated artifacts and local installation records are excluded from Git. Native fixtures may require foreground access and permissions; do not run them unattended against private fields.
 
 ## Limitations and evidence
 
-AX support differs across editors. Multiline, attachment and suggestion representations may disagree with numeric selection coordinates. Unverifiable or protected fields are refused. Web insertion retains a 4096 UTF-16-unit result limit and a 9996 UTF-8-byte field limit. Cross-process checks and event delivery are not atomic.
+Chromium and Electron build their accessibility tree on demand; Murmur wakes it with `AXManualAccessibility`, and a cold app can need about 2 seconds before its focused field is found. If the focus cannot be resolved, or the field is replaced during recording, nothing is pasted and the result stays on the clipboard. Switching away and back to the same field still pastes, and edits made during recording do not block the paste. Cross-process checks and event delivery are not atomic.
 
-The 0.1.6 package passed 36 Rust tests, build checks, signature verification and DMG comparison. Unreleased diagnostics passed 37 Rust tests and 24 bilingual HUD mock cases. These do not prove real API or general cross-app reliability. Login-on-boot, all devices, optional model quality and editor compatibility remain incompletely verified. Developer ID signing, notarization and cross-Mac distribution are unfinished.
+The 0.1.7 package passed 36 Rust tests, 143 synthetic guard checks and build checks, plus 114 rounds in a real Electron window. These do not prove real API or Orca reliability. Login-on-boot, all devices, optional model quality and other editors remain incompletely verified. Developer ID signing, notarization and cross-Mac distribution are unfinished.
 
-See [release evidence](docs/release-0.1.6.md), [selection diagnosis](docs/selection-diagnosis.md) and [security review](docs/security-review.md).
+See [release evidence](docs/release-0.1.7.md) and [security review](docs/security-review.md).
 
 ## License
 
