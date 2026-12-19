@@ -1,3 +1,4 @@
+use crate::hud::HudPosition;
 use crate::i18n::{Language, Locale, Message as Msg, Messages};
 use serde::{Deserialize, Serialize};
 use tauri_plugin_global_shortcut::{Code, Shortcut};
@@ -14,6 +15,7 @@ pub struct Settings {
     pub history_enabled: bool,
     pub autostart: bool,
     pub mute_while_recording: bool,
+    pub hud_position: HudPosition,
     pub language: Language,
 }
 impl Default for Settings {
@@ -28,6 +30,7 @@ impl Default for Settings {
             history_enabled: false,
             autostart: false,
             mute_while_recording: true,
+            hud_position: HudPosition::default(),
             language: Language::default(),
         }
     }

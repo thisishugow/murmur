@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { Copy } from '../i18n';
   import Waveform from './Waveform.svelte';
-  import { formatDuration, type Locale, type Status } from '../types';
+  import { formatDuration, type HudPosition, type Locale, type Status } from '../types';
 
-  let { status, desktop, connectionError, ui, locale }: {
+  let { position, status, desktop, connectionError, ui, locale }: {
+    position: HudPosition;
     status: Status | undefined;
     desktop: boolean;
     connectionError: string;
@@ -14,7 +15,7 @@
   const preview = $derived(status?.phase === 'transcribing' || status?.phase === 'rewriting' ? status.text : '');
 </script>
 
-<div class="hud-shell">
+<div class="hud-shell" data-position={position}>
   {#if !desktop || connectionError || status}
     <div class="hud-pill" data-phase={connectionError ? 'error' : status?.phase ?? 'idle'} role="status" aria-live="polite" aria-atomic="true">
       <div class="hud-wave"><Waveform compact phase={connectionError ? 'error' : status?.phase} /></div>

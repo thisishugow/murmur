@@ -9,7 +9,7 @@
   import Preferences from './components/Preferences.svelte';
   import Waveform from './components/Waveform.svelte';
   import { previewLocale, translations } from './i18n';
-  import type { HistoryEntry, Language, Mode, PermissionKind, Settings, ShortcutCaptureEvent, Snapshot } from './types';
+  import type { HistoryEntry, HudPosition, Language, Mode, PermissionKind, Settings, ShortcutCaptureEvent, Snapshot } from './types';
   import './app.css';
 
   type View = 'listening' | 'settings' | 'activity';
@@ -23,6 +23,7 @@
   const previewSettings: Settings = {
     language: 'system', mode: 'raw', shortcut: 'Ctrl+Alt+Space', activation: 'hold', microphone: '',
     model: 'whisper-1', dictionary: [], history_enabled: false, autostart: false, mute_while_recording: true,
+    hud_position: 'bottom_center',
   };
 
   let view = $state<View>('listening');
@@ -313,6 +314,11 @@
     await doAction('save_settings', ui.notice.modeFailed, () => sendSettings(next));
   }
 
+  async function changeHudPosition(position: HudPosition) {
+    if (!snapshot || snapshot.settings.hud_position === position) return;
+    await doAction('set_hud_position', ui.notice.hudPositionFailed, () => invoke('set_hud_position', { position }));
+  }
+
   async function changeLanguage(language: Language) {
     if (!desktop) {
       previewLanguage = language;
@@ -381,7 +387,7 @@
 </script>
 
 {#if hud}
-  <Hud status={snapshot?.status} {desktop} {connectionError} {ui} {locale} />
+  <Hud position={snapshot?.settings.hud_position ?? 'bottom_center'} status={snapshot?.status} {desktop} {connectionError} {ui} {locale} />
 {:else}
   <div class="app-shell">
     <aside class="sidebar">
@@ -427,7 +433,7 @@
         {/if}
 
         {#if view === 'settings'}
-          <Preferences {snapshot} {settings} {ui} {desktop} language={snapshot?.settings.language ?? previewLanguage} {changeLanguage}
+          <Preferences {snapshot} {settings} {ui} {desktop} language={snapshot?.settings.language ?? previewLanguage} {changeLanguage} {changeHudPosition}
             dictionaryText={draftDictionary ?? settings.dictionary.join('\n')} {microphones} {busy} {changed}
             capture={{ active: !!capturePhase, cancelling: capturePhase === 'cancelling', preview: capturePreview, hint: captureHint, error: captureError, begin: beginShortcutCapture, cancel: cancelShortcutCapture }}
             update={(patch) => draft = { ...draft, ...patch }} updateDictionary={(text) => draftDictionary = text}

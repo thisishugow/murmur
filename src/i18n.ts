@@ -46,6 +46,7 @@ const zhTW = {
     streaming: '錄音結束後，逐步顯示轉錄預覽。', whisper: '錄音結束並完成轉錄後，顯示全文。',
     dictionary: '自訂字典', dictionaryHelp: '加入人名、產品名或專業詞彙，每行一個。', dictionaryPlaceholder: '例如 Murmur',
     history: '保留聽寫歷史', historyHelp: '在本機儲存最近 100 筆聽寫文字。關閉時會清除紀錄。',
+    hudPosition: '錄音提示位置', hudPositionHelp: '錄音、轉錄與完成提示顯示的位置；選擇後立即套用並預覽，可避開輸入框。', hudPositions: { top_left: '左上', top_right: '右上', bottom_left: '左下', bottom_right: '右下', bottom_center: '下方中間' },
     muteWhileRecording: '錄音時將電腦靜音', muteWhileRecordingHelp: '錄音期間暫時將電腦播放的聲音靜音，錄音結束立刻恢復；不支援靜音的輸出裝置不受影響。', autostart: '登入時啟動', autostartHelp: '登入 macOS 後自動開啟 Murmur。', discard: '捨棄變更', save: '儲存設定',
   },
   activity: {
@@ -60,7 +61,7 @@ const zhTW = {
     snapshot: '無法讀取 Murmur 狀態，請重新連線。', listen: '無法接收即時聽寫狀態，請重新連線。', hiddenKey: '［已隱藏金鑰］',
     listDevices: '無法取得麥克風清單。', scanAgain: '請重新掃描。', captureBegin: '無法開始快捷鍵錄製。',
     captureEnd: '無法取消快捷鍵錄製。', captureInvalid: '無法辨識快捷鍵，請再試一次。',
-    saveFailed: '無法儲存設定。', saved: '已儲存設定。', languageFailed: '無法切換介面語言。', modeFailed: '無法切換輸入模式。',
+    saveFailed: '無法儲存設定。', saved: '已儲存設定。', languageFailed: '無法切換介面語言。', modeFailed: '無法切換輸入模式。', hudPositionFailed: '無法變更錄音提示位置。',
     pasteKey: '請貼上 OpenAI API Key。', keySaveFailed: '無法將金鑰存入鑰匙圈。請確認金鑰格式及鑰匙圈的存取權限。',
     keySaved: '已將金鑰存入 macOS 鑰匙圈。', keyDeleteFailed: '無法移除金鑰。請檢查鑰匙圈的存取權限。', keyDeleted: '已移除金鑰。',
     permissionFailed: '無法開啟 macOS 權限設定。', copyFailed: '無法複製文字到剪貼簿。', copied: '文字已複製到剪貼簿。',
@@ -117,6 +118,7 @@ const en: Copy = {
     streaming: 'Preview text as it is transcribed after recording ends.', whisper: 'Show the full text when transcription finishes.',
     dictionary: 'Custom dictionary', dictionaryHelp: 'Add names, brands, or technical terms, one per line.', dictionaryPlaceholder: 'Example: Murmur',
     history: 'Keep dictation history', historyHelp: 'Keep the last 100 entries on this Mac. Turning this off clears them.',
+    hudPosition: 'Recording indicator position', hudPositionHelp: 'Where the recording, transcribing and result indicator appears. Applies immediately with a preview, so you can keep it clear of input boxes.', hudPositions: { top_left: 'Top left', top_right: 'Top right', bottom_left: 'Bottom left', bottom_right: 'Bottom right', bottom_center: 'Bottom center' },
     muteWhileRecording: 'Mute computer audio while recording', muteWhileRecordingHelp: 'Temporarily mutes sound playing on this computer while recording and restores it as soon as recording ends. Outputs without mute support are unaffected.', autostart: 'Launch at login', autostartHelp: 'Open Murmur automatically when you sign in to macOS.', discard: 'Discard changes', save: 'Save settings',
   },
   activity: {
@@ -131,7 +133,7 @@ const en: Copy = {
     snapshot: 'Could not read Murmur status. Reconnect to try again.', listen: 'Could not receive dictation updates. Reconnect to try again.', hiddenKey: '[key hidden]',
     listDevices: 'Could not list microphones.', scanAgain: 'Scan again to retry.', captureBegin: 'Could not start shortcut recording.',
     captureEnd: 'Could not cancel shortcut recording.', captureInvalid: 'That shortcut could not be recorded. Try again.',
-    saveFailed: 'Could not save settings.', saved: 'Settings saved.', languageFailed: 'Could not change the app language.', modeFailed: 'Could not switch input modes.',
+    saveFailed: 'Could not save settings.', saved: 'Settings saved.', languageFailed: 'Could not change the app language.', modeFailed: 'Could not switch input modes.', hudPositionFailed: 'Could not change the recording indicator position.',
     pasteKey: 'Paste your OpenAI API key.', keySaveFailed: 'Could not save the key. Check its format and your Keychain permissions.',
     keySaved: 'Key saved in macOS Keychain.', keyDeleteFailed: 'Could not remove the key. Check your Keychain permissions.', keyDeleted: 'Key removed.',
     permissionFailed: 'Could not open macOS permissions.', copyFailed: 'Could not copy text to the clipboard.', copied: 'Text copied to the clipboard.',

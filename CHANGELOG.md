@@ -2,6 +2,14 @@
 
 Local package history. Git was first committed after 0.1.6; 0.1.7 is the first tagged release (`v0.1.7`).
 
+## 0.1.9 — 2026-12-19
+
+- New setting **Recording indicator position** (Settings, below the microphone): top left, top right, bottom left, bottom right or bottom center (default; older settings files without the field also mean bottom center). It lets you move the indicator away from input boxes and buttons in apps such as Orca.
+- Choosing a position applies and is saved immediately, without the Save button or a restart, and briefly shows the indicator in the new place as a preview.
+- All states (recording, transcribing, rewriting, done, error) share the position, and the indicator stays pinned to the chosen corner when its content changes size.
+- The position is computed from the visible area of the primary screen (the existing screen rule), so it avoids the menu bar, notch and Dock, with a 16 pt margin. The bottom-center default now sits 16 pt above the Dock or screen edge instead of the previous fixed 70 px.
+- The indicator still never takes focus; the 0.1.7 paste and 0.1.8 mute behavior are unchanged.
+
 ## 0.1.8 — 2026-12-19
 
 - Mute the computer's sound while recording and restore it the moment recording ends (not after transcription). New setting **Mute computer audio while recording** (on by default, also for older settings files without the field).

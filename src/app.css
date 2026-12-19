@@ -314,6 +314,8 @@ input.compact-input, select.compact-input { width: min(100%, 190px); }
 .entry-meta strong { color: var(--accent-dark); }
 
 .hud-shell { height: 100vh; display: grid; place-items: center; padding: 5px 8px; user-select: none; pointer-events: none; }
+.hud-shell[data-position^='top'] { align-items: start; }
+.hud-shell[data-position^='bottom'] { align-items: end; }
 .hud-pill {
   display: flex;
   align-items: center;

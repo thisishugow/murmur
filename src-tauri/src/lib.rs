@@ -1,5 +1,6 @@
 mod api;
 mod audio;
+mod hud;
 mod i18n;
 mod model;
 mod mute;
@@ -252,13 +253,25 @@ fn hud(app: &App, visible: bool) {
     if let Some(window) = app.get_webview_window("hud") {
         if visible {
             if let Ok(Some(monitor)) = window.primary_monitor() {
-                let size = monitor.size();
-                let pos = monitor.position();
-                let scale = monitor.scale_factor();
-                let _ = window.set_position(tauri::PhysicalPosition::new(
-                    pos.x + (size.width as i32 - (350.0 * scale) as i32) / 2,
-                    pos.y + size.height as i32 - (160.0 * scale) as i32,
-                ));
+                let area = monitor.work_area();
+                let position = app
+                    .state::<Mutex<Runtime>>()
+                    .lock()
+                    .unwrap()
+                    .stored
+                    .settings
+                    .hud_position;
+                let (x, y) = hud::origin(
+                    position,
+                    (
+                        area.position.x,
+                        area.position.y,
+                        area.size.width,
+                        area.size.height,
+                    ),
+                    monitor.scale_factor(),
+                );
+                let _ = window.set_position(tauri::PhysicalPosition::new(x, y));
             }
             native::show_without_activation(&window);
         } else {
@@ -801,6 +814,25 @@ fn hide_window(app: App) {
     }
 }
 
+/// 立即套用並儲存錄音提示位置，並在新位置短暫顯示預覽；與儲存按鈕分開，選了就生效。
+#[tauri::command]
+fn set_hud_position(app: App, position: hud::HudPosition) -> Result<(), String> {
+    let epoch = {
+        let state = app.state::<Mutex<Runtime>>();
+        let mut data = state.lock().unwrap();
+        let old = std::mem::replace(&mut data.stored.settings.hud_position, position);
+        if let Err(error) = data.persist() {
+            data.stored.settings.hud_position = old;
+            return Err(error.text(data.locale).to_owned());
+        }
+        data.epoch
+    };
+    emit(&app);
+    hud(&app, true);
+    hide_later(app.clone(), epoch);
+    Ok(())
+}
+
 #[tauri::command]
 fn clear_history(app: App) -> Result<(), String> {
     {
@@ -1144,6 +1176,7 @@ pub fn run() {
             cancel_shortcut_capture,
             hide_window,
             clear_history,
+            set_hud_position,
             save_settings
         ])
         .build(tauri::generate_context!())

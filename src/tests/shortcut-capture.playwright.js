@@ -38,7 +38,7 @@ async (page) => {
 
   await page.addInitScript(() => {
     const settings = { language: 'system', shortcut: 'Ctrl+Alt+Space', mode: 'raw', activation: 'hold',
-      microphone: '', model: 'whisper-1', dictionary: [], history_enabled: false, autostart: false, mute_while_recording: true };
+      microphone: '', model: 'whisper-1', dictionary: [], history_enabled: false, autostart: false, mute_while_recording: true, hud_position: 'bottom_center' };
     const snapshot = { settings, locale: 'zh-TW', has_key: true, permissions: { microphone: 2, accessibility: false },
       history: [], usage: { requests: 1234, seconds: 62, characters: 3456 },
       status: { phase: 'idle', message: '', text: '', app: '', seconds: 0, can_retry: false } };

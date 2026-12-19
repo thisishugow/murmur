@@ -4,6 +4,8 @@ export type Model = 'whisper-1' | 'gpt-transcribe';
 export type Phase = 'idle' | 'recording' | 'transcribing' | 'rewriting' | 'ready' | 'error';
 export type PermissionKind = 'microphone' | 'accessibility';
 export type Locale = 'en' | 'zh-TW';
+export type HudPosition = 'top_left' | 'top_right' | 'bottom_left' | 'bottom_right' | 'bottom_center';
+export const hudPositions: HudPosition[] = ['top_left', 'top_right', 'bottom_left', 'bottom_right', 'bottom_center'];
 export type Language = 'system' | Locale;
 
 export interface ShortcutCaptureEvent {
@@ -23,6 +25,7 @@ export interface Settings {
   history_enabled: boolean;
   autostart: boolean;
   mute_while_recording: boolean;
+  hud_position: HudPosition;
 }
 
 export interface Status {

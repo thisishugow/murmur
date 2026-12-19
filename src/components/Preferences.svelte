@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { Copy } from '../i18n';
-  import { shortcutSymbols, type Activation, type Language, type Model, type PermissionKind, type Settings, type Snapshot } from '../types';
+  import { shortcutSymbols, type Activation, hudPositions, type HudPosition, type Language, type Model, type PermissionKind, type Settings, type Snapshot } from '../types';
 
   let {
-    snapshot, settings, desktop, ui, language, changeLanguage, dictionaryText, microphones, busy, changed, capture, update, updateDictionary,
+    snapshot, settings, desktop, ui, language, changeLanguage, changeHudPosition, dictionaryText, microphones, busy, changed, capture, update, updateDictionary,
     save, reset, saveKey, deleteKey, openPermission, refresh, refreshMicrophones,
   }: {
     snapshot: Snapshot | null;
@@ -12,6 +12,7 @@
     ui: Copy;
     language: Language;
     changeLanguage: (language: Language) => void;
+    changeHudPosition: (position: HudPosition) => void;
     dictionaryText: string;
     microphones: string[];
     busy: string | null;
@@ -185,6 +186,12 @@
           </select>
           <button class="button text-button" type="button" disabled={disabled} onclick={refreshMicrophones}>{ui.settings.scan}</button>
         </div>
+      </div>
+      <div class="preference-row">
+        <div><label for="hud-position">{ui.settings.hudPosition}</label><p>{ui.settings.hudPositionHelp}</p></div>
+        <select class="compact-input" id="hud-position" value={settings.hud_position} disabled={disabled} onchange={(event) => changeHudPosition(event.currentTarget.value as HudPosition)}>
+          {#each hudPositions as position}<option value={position}>{ui.settings.hudPositions[position]}</option>{/each}
+        </select>
       </div>
     </div>
   </section>
