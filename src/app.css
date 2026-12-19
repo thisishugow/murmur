@@ -327,7 +327,7 @@ input.compact-input, select.compact-input { width: min(100%, 190px); }
   border-radius: 15px;
   color: #faf9ff;
   background: rgba(39, 32, 65, .96);
-  box-shadow: 0 3px 10px #1f172e45;
+  box-shadow: 0 1px 4px #1f172e45;
 }
 .hud-wave { flex: 0 0 31px; height: 31px; display: grid; place-items: center; background: #544589; color: #e3dafa; border-radius: 8px; }
 .hud-pill[data-phase='recording'] .hud-wave, .hud-pill[data-phase='error'] .hud-wave { background: #783854; color: #ffdce9; }

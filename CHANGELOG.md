@@ -2,6 +2,12 @@
 
 Local package history. Git was first committed after 0.1.6; 0.1.7 is the first tagged release (`v0.1.7`).
 
+## 0.1.10 — 2026-12-19
+
+- Fix the extra gray outline around the recording indicator. The indicator window is transparent but had the native macOS window shadow enabled, which traced the pill's edge and stacked on the pill's own shadow. The native shadow is now off for the indicator window only (the main window is unchanged).
+- The pill's own shadow is reduced to `0 1px 4px` so it fits inside the 350×90 window margins at all five positions and is not cut into a straight line at the window edge.
+- No other appearance or behavior changes.
+
 ## 0.1.9 — 2026-12-19
 
 - New setting **Recording indicator position** (Settings, below the microphone): top left, top right, bottom left, bottom right or bottom center (default; older settings files without the field also mean bottom center). It lets you move the indicator away from input boxes and buttons in apps such as Orca.

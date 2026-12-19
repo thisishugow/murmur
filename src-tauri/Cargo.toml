@@ -1,6 +1,6 @@
 [package]
 name = "murmur"
-version = "0.1.9"
+version = "0.1.10"
 description = "Murmur — macOS 語音輸入"
 authors = ["Colosscious"]
 license = "MIT"
