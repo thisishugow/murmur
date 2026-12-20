@@ -3,11 +3,11 @@
   import { invoke, isTauri } from '@tauri-apps/api/core';
   import { listen, type UnlistenFn } from '@tauri-apps/api/event';
   import { onMount, tick } from 'svelte';
+  import logo from '../assets/icon.svg?raw';
   import Activity from './components/Activity.svelte';
   import Hud from './components/Hud.svelte';
   import Listening from './components/Listening.svelte';
   import Preferences from './components/Preferences.svelte';
-  import Waveform from './components/Waveform.svelte';
   import { previewLocale, translations } from './i18n';
   import type { HistoryEntry, HudPosition, Language, Mode, PermissionKind, Settings, ShortcutCaptureEvent, Snapshot } from './types';
   import './app.css';
@@ -16,6 +16,7 @@
   type Notice = { kind: 'error' | 'success'; text: string };
   type CapturePhase = 'starting' | 'listening' | 'cancelling';
 
+  const mark = logo.replace(/width="1024" height="1024" viewBox="0 0 1024 1024"/, 'viewBox="190 170 640 684"');
   const desktop = isTauri();
   const hud = new URLSearchParams(window.location.search).has('hud');
   const navigation: View[] = ['listening', 'settings', 'activity'];
@@ -392,7 +393,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand" role="group" aria-label={ui.shell.brand}>
-        <span class="brand-mark"><Waveform compact /></span>
+        <span class="brand-mark" aria-hidden="true">{@html mark}</span>
         <div>
           <strong>Murmur</strong>
           <small>Colosscious</small>
@@ -405,7 +406,6 @@
       <nav class="navigation" aria-label={ui.shell.navigation}>
         {#each navigation as item}
           <button class="nav-button" aria-current={view === item ? 'page' : undefined} disabled={!!capturePhase} onclick={() => showView(item)}>
-            <span class="nav-symbol" class:listen-symbol={item === 'listening'} class:settings-symbol={item === 'settings'} class:activity-symbol={item === 'activity'} aria-hidden="true"></span>
             {ui.shell[item]}
           </button>
         {/each}

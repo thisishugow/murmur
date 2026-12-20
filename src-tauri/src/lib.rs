@@ -982,16 +982,37 @@ fn show_main_if_idle(app: &App) {
 }
 
 fn tray_icon() -> tauri::image::Image<'static> {
-    const SIZE: usize = 22;
+    // 與 assets/icon.svg 相同的五根圓頭直條：(x, 中線起算的半長)，半徑 38，中心 (510, 512)。
+    const BARS: [(f32, f32); 5] = [
+        (250.0, 82.0),
+        (380.0, 190.0),
+        (510.0, 282.0),
+        (640.0, 160.0),
+        (770.0, 66.0),
+    ];
+    // 44px 供 Retina 使用；最高直條佔 32px。
+    const SIZE: usize = 44;
+    const SCALE: f32 = 32.0 / 640.0;
+    const SAMPLES: usize = 4;
     let mut rgba = vec![0; SIZE * SIZE * 4];
-    for (bar, height) in [4, 10, 16, 10, 4].into_iter().enumerate() {
-        let left = 2 + bar * 4;
-        let top = (SIZE - height) / 2;
-        for y in top..top + height {
-            for x in left..left + 2 {
-                rgba[(y * SIZE + x) * 4 + 3] = 255;
+    for (index, pixel) in rgba.as_chunks_mut::<4>().0.iter_mut().enumerate() {
+        let mut covered = 0;
+        for sample in 0..SAMPLES * SAMPLES {
+            let offset = |step: usize| (step as f32 + 0.5) / SAMPLES as f32;
+            let at = |position: usize, step: usize| {
+                (position as f32 + offset(step) - SIZE as f32 / 2.0) / SCALE
+            };
+            let x = at(index % SIZE, sample % SAMPLES) + 510.0;
+            let y = at(index / SIZE, sample / SAMPLES);
+            if BARS
+                .iter()
+                .any(|&(bar, half)| (x - bar).hypot((y.abs() - half).max(0.0)) <= 38.0)
+            {
+                covered += 1;
             }
         }
+        // 單色 template：只寫 alpha。
+        pixel[3] = (covered * 255 / (SAMPLES * SAMPLES)) as u8;
     }
     tauri::image::Image::new_owned(rgba, SIZE as u32, SIZE as u32)
 }

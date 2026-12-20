@@ -90,7 +90,7 @@
     <input id="api-key" name="api-key" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="key-help" placeholder={snapshot?.has_key ? ui.settings.keyNew : ui.settings.keyPaste} disabled={disabled} />
     <button class="button primary" type="submit" disabled={disabled}>{snapshot?.has_key ? ui.settings.keyUpdate : ui.settings.keySave}</button>
     {#if snapshot?.has_key && !confirmingDelete}
-      <button class="button secondary" type="button" disabled={disabled} onclick={() => confirmingDelete = true}>{ui.settings.keyRemove}</button>
+      <button class="button text-button" type="button" disabled={disabled} onclick={() => confirmingDelete = true}>{ui.settings.keyRemove}</button>
     {/if}
   </form>
   {#if snapshot?.has_key && confirmingDelete}
@@ -159,12 +159,12 @@
           }}
           onblur={() => { if (capture.active) capture.cancel(); }}>
           {#if !capture.active || capture.preview}
-            <kbd aria-hidden="true">{shortcutSymbols(capture.active ? capture.preview : settings.shortcut)}</kbd>
+            <kbd aria-hidden="true">{#each (capture.active ? capture.preview : settings.shortcut).split('+') as key}<span>{shortcutSymbols(key)}</span>{/each}</kbd>
             <span id="shortcut-value" class="visually-hidden">{capture.active ? capture.preview : settings.shortcut}</span>
           {:else}
-            <span id="shortcut-value">{ui.settings.waitingKeys}</span>
+            <span id="shortcut-value" class="waiting-keys">{ui.settings.waitingKeys}</span>
           {/if}
-          <span>{capture.cancelling ? ui.settings.cancelling : capture.active ? ui.common.cancel : ui.settings.capture}</span>
+          <span class="recorder-action">{capture.cancelling ? ui.settings.cancelling : capture.active ? ui.common.cancel : ui.settings.capture}</span>
         </button>
       </div>
       <div class="preference-row">

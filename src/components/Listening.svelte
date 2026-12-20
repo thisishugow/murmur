@@ -54,19 +54,20 @@
     </div>
     {#if status && status.phase !== 'idle'}
       <span class="duration">{formatDuration(status.seconds, locale)}</span>
-    {/if}
-  </div>
-
-  <div class="session-body">
-    {#if status?.phase === 'idle' && settings}
+    {:else if status && settings}
       <div class="shortcut-line" aria-label={`${ui.listening.shortcut} ${settings.shortcut}`}>
         {#each shortcutLabels(settings.shortcut, locale) as key}
           <kbd>{key}</kbd>
         {/each}
       </div>
+    {/if}
+  </div>
+
+  <div class="session-body">
+    {#if status?.phase === 'idle' && settings}
       <p>{settings.activation === 'hold' ? ui.listening.hold : ui.listening.toggle}</p>
-      <p class="secondary-text">{ui.listening.noSend}</p>
-      <p class="secondary-text"><kbd class="inline-key">Esc</kbd> {ui.listening.escapeHint}</p>
+      <p>{ui.listening.noSend}</p>
+      <p><kbd class="inline-key">Esc</kbd> {ui.listening.escapeHint}</p>
     {:else if status}
       {#if status.message}
         <p class:error-text={status.phase === 'error'}>{status.message}</p>
@@ -99,7 +100,7 @@
         </div>
       {/if}
       {#if status.can_retry}
-        <p class="secondary-text">{ui.listening.retryHelp}</p>
+        <p>{ui.listening.retryHelp}</p>
       {/if}
     {:else}
       <p>{desktop ? ui.listening.waiting : ui.listening.previewHelp}</p>
@@ -112,8 +113,7 @@
   <div class="mode-grid">
     {#each modes as mode}
       <button class="mode-choice" aria-pressed={settings?.mode === mode} disabled={!snapshot || !!busy || working} onclick={() => selectMode(mode)}>
-        <span class="choice-indicator" aria-hidden="true"></span>
-        <span><strong>{ui.mode[mode].label}</strong><small>{ui.mode[mode].description}</small></span>
+        <strong>{ui.mode[mode].label}</strong><small>{ui.mode[mode].description}</small>
       </button>
     {/each}
   </div>

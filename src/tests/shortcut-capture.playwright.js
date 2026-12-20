@@ -97,7 +97,7 @@ async (page) => {
       const banner = document.createElement('aside');
       banner.className = 'mock-banner';
       banner.textContent = 'UI TEST · 模擬 Tauri / Mock IPC';
-      banner.style.cssText = 'position:fixed;z-index:999;right:12px;bottom:9px;padding:5px 9px;background:#202b47;color:#fff;border-radius:5px;font:12px sans-serif;pointer-events:none';
+      banner.style.cssText = 'position:fixed;z-index:999;right:12px;bottom:9px;padding:5px 9px;background:#1d1c1a;color:#fff;border-radius:5px;font:12px sans-serif;pointer-events:none';
       document.body.append(banner);
     });
   });

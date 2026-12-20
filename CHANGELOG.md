@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-20
+
+### Changed
+
+- New white interface with fine lines and gold accents, a segmented input mode control, pill buttons, switches and a borderless recording indicator.
+- The sidebar and recording indicator use the same five-bar logo as the app icon, and the menu bar icon now matches it.
+
 ## [0.1.10] - 2026-12-19
 
 ### Fixed
@@ -74,7 +81,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Initial version.
 
-[unreleased]: https://github.com/thisishugow/murmur/compare/v0.1.10...HEAD
+[unreleased]: https://github.com/thisishugow/murmur/compare/v0.1.11...HEAD
+[0.1.11]: https://github.com/thisishugow/murmur/compare/v0.1.10...v0.1.11
 [0.1.10]: https://github.com/thisishugow/murmur/compare/v0.1.9...v0.1.10
 [0.1.9]: https://github.com/thisishugow/murmur/compare/v0.1.8...v0.1.9
 [0.1.8]: https://github.com/thisishugow/murmur/compare/v0.1.7...v0.1.8

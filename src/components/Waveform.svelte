@@ -2,11 +2,12 @@
   import type { Phase } from '../types';
 
   let { phase = 'idle', compact = false }: { phase?: Phase; compact?: boolean } = $props();
-  const heights = [9, 21, 15, 31, 23, 12, 15];
+  // assets/icon.svg 五根直條含圓頭的高度
+  const heights = [240, 456, 640, 396, 208];
 </script>
 
 <span class="waveform" class:compact data-phase={phase} aria-hidden="true">
   {#each heights as height, index}
-    <i style:--bar-height={`${height}px`} style:--bar-delay={`${index * -115}ms`}></i>
+    <i style:--bar-size={height / 640} style:--bar-delay={`${index * -115}ms`}></i>
   {/each}
 </span>
