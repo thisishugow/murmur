@@ -1,45 +1,81 @@
 # Changelog
 
-## 0.1.10 (2026-12-19)
+All notable changes to this project are documented in this file.
 
-- Fixed a gray outline around the recording indicator.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 0.1.9 (2026-12-19)
+## [Unreleased]
 
-- Added a setting to place the recording indicator in any corner or at the bottom center.
+## [0.1.10] - 2026-12-19
 
-## 0.1.8 (2026-12-19)
+### Fixed
 
-- Your Mac is now muted while recording and restored right after. You can turn this off in Settings.
+- Gray outline around the recording indicator.
 
-## 0.1.7 (2026-12-19)
+## [0.1.9] - 2026-12-19
 
-- Fixed text sometimes not being inserted in Electron apps.
+### Added
 
-## 0.1.6 (2026-12-18)
+- Setting to place the recording indicator in any corner or at the bottom center.
 
-- Dictation no longer needs the Input Monitoring permission.
+## [0.1.8] - 2026-12-19
 
-## 0.1.5 (2026-12-18)
+### Added
+
+- Mute computer audio while recording. On by default, with a setting to turn it off.
+
+## [0.1.7] - 2026-12-19
+
+### Fixed
+
+- Text sometimes not being inserted in Electron apps.
+
+## 0.1.6 - 2026-12-18
+
+### Removed
+
+- Input Monitoring permission requirement for dictation.
+
+## 0.1.5 - 2026-12-18
+
+### Changed
 
 - Clearer messages when text cannot be inserted.
 
-## 0.1.4 (2026-12-18)
+## 0.1.4 - 2026-12-18
 
-- Transcribed text now stays on the clipboard after it is inserted.
+### Changed
 
-## 0.1.3 (2026-12-18)
+- Transcribed text stays on the clipboard after it is inserted.
 
-- Improved support for multi-line fields in Electron apps.
+## 0.1.3 - 2026-12-18
 
-## 0.1.2 (2026-12-18)
+### Fixed
 
-- Settings now shows the app version and refreshes permission status.
+- Text insertion in multi-line fields in Electron apps.
 
-## 0.1.1 (2026-12-18)
+## 0.1.2 - 2026-12-18
 
-- Added shortcut recording and an English and Traditional Chinese interface.
+### Added
 
-## 0.1.0 (2026-12-18)
+- App version in Settings.
+- Button to check permissions again.
 
-- First version.
+## 0.1.1 - 2026-12-18
+
+### Added
+
+- Shortcut recording in Settings.
+- English and Traditional Chinese interface.
+
+## 0.1.0 - 2026-12-18
+
+### Added
+
+- Initial version.
+
+[unreleased]: https://github.com/thisishugow/murmur/compare/v0.1.10...HEAD
+[0.1.10]: https://github.com/thisishugow/murmur/compare/v0.1.9...v0.1.10
+[0.1.9]: https://github.com/thisishugow/murmur/compare/v0.1.8...v0.1.9
+[0.1.8]: https://github.com/thisishugow/murmur/compare/v0.1.7...v0.1.8
+[0.1.7]: https://github.com/thisishugow/murmur/releases/tag/v0.1.7
