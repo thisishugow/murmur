@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.svg" alt="Murmur logo" width="128">
+</p>
+
 # Murmur
 
 [English](README.md) | [繁體中文](README.zh-TW.md)
@@ -19,16 +23,13 @@ Murmur is at an early stage. Smart edit and Voice command are experimental.
 
 ## Install
 
-There are no prebuilt downloads yet, so you need to build it yourself. You will need macOS 12 or later, Xcode Command Line Tools, Rust (stable) and Node.js 20.19+.
+Requires an Apple Silicon Mac with macOS 12 or later.
 
-```sh
-git clone https://github.com/thisishugow/murmur.git
-cd murmur
-npm ci
-APPLE_SIGNING_IDENTITY=- npm run tauri build
-```
+1. Download the `.dmg` from the [latest release](https://github.com/thisishugow/murmur/releases/latest).
+2. Open it and drag **Murmur** to **Applications**.
+3. Open Murmur. macOS will block it the first time because the app is not notarized by Apple yet. Go to **System Settings > Privacy & Security**, click **Open Anyway**, then confirm.
 
-Then move `src-tauri/target/release/bundle/macos/Murmur.app` to `/Applications`.
+You can also [build it from source](#development).
 
 ## Getting started
 
@@ -56,11 +57,22 @@ Press **Esc** to cancel. A recording can be up to 120 seconds long. You can chan
 
 ## Development
 
+You will need Xcode Command Line Tools, Rust (stable) and Node.js 20.19+.
+
 ```sh
+git clone https://github.com/thisishugow/murmur.git
+cd murmur
+npm ci
 npm run tauri dev    # run the app
 npm run check        # type-check the frontend
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+```
+
+To build the app and disk image, which end up in `src-tauri/target/release/bundle`:
+
+```sh
+APPLE_SIGNING_IDENTITY=- npm run tauri build
 ```
 
 Issues and pull requests are welcome. See the [changelog](CHANGELOG.md) for release history.

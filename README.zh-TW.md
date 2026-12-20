@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.svg" alt="Murmur logo" width="128">
+</p>
+
 # Murmur
 
 [English](README.md) | [繁體中文](README.zh-TW.md)
@@ -19,16 +23,13 @@ Murmur 還在早期階段，「智慧整理」和「編輯指令」屬於實驗�
 
 ## 安裝
 
-目前還沒有安裝檔可以下載，需要自行建置。請先準備 macOS 12 以上、Xcode Command Line Tools、Rust（stable）和 Node.js 20.19 以上。
+需要 Apple Silicon 的 Mac，以及 macOS 12 以上。
 
-```sh
-git clone https://github.com/thisishugow/murmur.git
-cd murmur
-npm ci
-APPLE_SIGNING_IDENTITY=- npm run tauri build
-```
+1. 到[最新版本](https://github.com/thisishugow/murmur/releases/latest)下載 `.dmg`。
+2. 打開後，把 **Murmur** 拖進 **Applications**。
+3. 開啟 Murmur。App 還沒有經過 Apple 公證，第一次會被 macOS 擋下。到「系統設定 > 隱私權與安全性」按「**強制打開**」，再確認一次就可以了。
 
-完成後，把 `src-tauri/target/release/bundle/macos/Murmur.app` 移到 `/Applications`。
+也可以[自行建置](#開發)。
 
 ## 開始使用
 
@@ -56,11 +57,22 @@ APPLE_SIGNING_IDENTITY=- npm run tauri build
 
 ## 開發
 
+需要 Xcode Command Line Tools、Rust（stable）和 Node.js 20.19 以上。
+
 ```sh
+git clone https://github.com/thisishugow/murmur.git
+cd murmur
+npm ci
 npm run tauri dev    # 執行 App
 npm run check        # 檢查前端型別
 cargo test --manifest-path src-tauri/Cargo.toml
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
+```
+
+建置 App 和 DMG，成品會放在 `src-tauri/target/release/bundle`：
+
+```sh
+APPLE_SIGNING_IDENTITY=- npm run tauri build
 ```
 
 歡迎開 issue 或送 pull request。各版本的變更請見 [CHANGELOG](CHANGELOG.md)。
