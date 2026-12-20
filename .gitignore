@@ -8,8 +8,5 @@ src-tauri/gen/
 backups/
 *.dmg
 *.app/
-# 本機安裝、診斷素材與含個人路徑的歷史紀錄不納入版本控制。
-docs/*.json
-docs/screenshots/
-docs/diagnostics/
-docs/verification.md
+# 開發過程紀錄只留在本機。
+/docs/
